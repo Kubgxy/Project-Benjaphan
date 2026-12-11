@@ -61,13 +61,7 @@ export function LoginForm() {
         description: "ยินดีต้อนรับกลับมา!",
         variant: "default",
       });
-  
-      if (role === "customer") {
-        window.location.href = "http://localhost:5173/";
-      } else if (role === "admin") {
-        window.location.href = "http://localhost:5174/";
-      } else {
-      }
+
     } catch (err) {
       showError("กรุณาลองอีกครั้ง!");
     } finally {

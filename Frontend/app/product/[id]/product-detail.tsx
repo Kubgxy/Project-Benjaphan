@@ -73,7 +73,10 @@ export function ProductDetail({ id }: Props) {
           withCredentials: true,
         });
         setIsLoggedIn(true);
-      } catch {
+      } catch(error:any) {
+        if (error.response?.status === 401) {
+          return;
+        }
         setIsLoggedIn(false);
       }
     };
@@ -344,7 +347,6 @@ export function ProductDetail({ id }: Props) {
                       { withCredentials: true }
                     );
 
-                    console.log("✅ Login success! Reloading now...");
 
                     toast({
                       title: "✅ เข้าสู่ระบบสำเร็จ!",

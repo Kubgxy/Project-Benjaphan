@@ -30,7 +30,7 @@ export const registerUser = async (
   try {
     // ✅ ตรวจอีเมลซ้ำ
     const existingEmail = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: email ? email.toLowerCase().trim() : "",
     });
     if (existingEmail) {
       res.status(400).json({ message: "❌ Email already exists" });
@@ -52,7 +52,7 @@ export const registerUser = async (
     const newUser = new User({
       firstName,
       lastName,
-      email: email.toLowerCase().trim(),
+      email: email ? email.toLowerCase().trim() : "",
       password: hashedPassword,
       phoneNumber: phoneNumber.trim(),
       addresses,
@@ -223,7 +223,7 @@ export const updateMe = async (
 
     // ✅ ตรวจ email ซ้ำ (ยกเว้นของตัวเอง)
     const existingEmail = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: email ? email.toLowerCase().trim() : "",
       _id: { $ne: req.user?.userId },
     });
     if (existingEmail) {
@@ -310,21 +310,25 @@ export const addAddress = async (
       Name,
       label,
       addressLine,
-      city,
+      district,
       province,
       postalCode,
+      subdistrict,
       country,
       phone,
     } = req.body;
     const userId = req.user?.userId;
 
+    console.log("data", req.body);
+
     if (
       !Name ||
       !label ||
       !addressLine ||
-      !city ||
+      !district ||
       !province ||
       !postalCode ||
+      !subdistrict ||
       !country ||
       !phone
     ) {
@@ -336,9 +340,10 @@ export const addAddress = async (
       Name,
       label,
       addressLine,
-      city,
+      district,
       province,
       postalCode,
+      subdistrict,
       country,
       phone,
     };
@@ -369,9 +374,10 @@ export const updateAddress = async (req: Request, res: Response) => {
     const {
       Name,
       addressLine,
-      city,
+      district,
       province,
       postalCode,
+      subdistrict,
       country,
       label,
       phone,
@@ -383,9 +389,10 @@ export const updateAddress = async (req: Request, res: Response) => {
       !Name ||
       !label ||
       !addressLine ||
-      !city ||
+      !district ||
       !province ||
       !postalCode ||
+      !subdistrict ||
       !country ||
       !phone
     ) {
@@ -402,9 +409,10 @@ export const updateAddress = async (req: Request, res: Response) => {
             Name,
             label,
             addressLine,
-            city,
+            district,
             province,
             postalCode,
+            subdistrict,
             country,
             phone,
           },
@@ -420,6 +428,7 @@ export const updateAddress = async (req: Request, res: Response) => {
 
     res.status(200).json({
       message: "✅ Address updated successfully",
+      updatedAddress: updatedUser.addresses.find((a) => a._id.toString() === addressId),
       addresses: updatedUser.addresses,
     });
   } catch (error) {

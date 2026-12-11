@@ -64,7 +64,8 @@ interface Address {
   Name: string;
   label: string;
   addressLine: string;
-  city: string;
+  district: string;
+  subdistrict: string;
   province: string;
   postalCode: string;
   country: string;
@@ -103,7 +104,8 @@ export function AccountContent() {
     Name: "",
     label: "",
     addressLine: "",
-    city: "",
+    district: "",
+    subdistrict: "",
     province: "",
     postalCode: "",
     country: "Thailand",
@@ -126,14 +128,12 @@ export function AccountContent() {
 
   const refreshUser = async () => {
     try {
-      const res = await fetch(`${getBaseUrl()}/api/user/getUserProfile`, {
-        method: "GET",
-        credentials: "include",
+      const res = await axios.get(`${getBaseUrl()}/api/user/getUserProfile`, {
+        withCredentials: true,
       });
-      if (!res.ok) return console.error("Failed to fetch user profile");
-      const data = await res.json();
-      setUser(data.user);
-    } catch (error) {
+      setUser(res.data.user);
+    } catch (error: any) {
+      if (error.response?.status === 401) return;
       console.error("Error fetching user profile:", error);
     }
   };
@@ -178,31 +178,32 @@ export function AccountContent() {
     }
   }, [activeTab]);
 
+
   const fetchWishlist = async () => {
     try {
-      const res = await fetch(`${getBaseUrl()}/api/wishlist/getWishlist`, {
-        credentials: "include",
+      const res = await axios.get(`${getBaseUrl()}/api/wishlist/getWishlist`, {
+        withCredentials: true,
       });
-      const data = await res.json();
-      console.log("✅ wishlist response", data);
+
+      // Axios will throw for non-2xx, so no need to check res.ok
+      const data = res.data;
 
       if (data.success || data.wishlist) {
         const flatWishlist =
           data.wishlist?.products
-            ?.filter((item: any) => item.productId !== null) // 🛠 กรอง null
+            ?.filter((item: any) => item.productId !== null)
             .map((item: any) => ({
               ...item.productId,
-              // ✅ populate result
               id_product: item.productId?.id_product,
               size: item.size,
               quantity: item.quantity,
             })) || [];
 
-        console.log("✅ cleaned wishlist:", flatWishlist);
         setWishlist(flatWishlist);
       }
-    } catch (error) {
-      console.error("Failed to fetch wishlist:", error);
+    } catch (error: any) {
+      if (error.response?.status === 401) return;
+      console.error("❌ Failed to fetch wishlist (non-401):", error);
     }
   };
 
@@ -291,11 +292,15 @@ export function AccountContent() {
   };
 
   const fetchAddresses = async () => {
-    const res = await fetch(`${getBaseUrl()}/api/user/getAddress`, {
-      credentials: "include",
-    });
-    const data = await res.json();
-    setAddresses(data.addresses);
+    try {
+      const res = await axios.get(`${getBaseUrl()}/api/user/getAddress`, {
+        withCredentials: true,
+      });
+      setAddresses(res.data.addresses);
+    } catch (error: any) {
+      if (error.response?.status === 401) return;
+      console.error("Failed to fetch addresses:", error);
+    }
   };
 
   useEffect(() => {
@@ -314,7 +319,8 @@ export function AccountContent() {
       Name: "",
       label: "",
       addressLine: "",
-      city: "",
+      district: "",
+      subdistrict: "",
       province: "",
       postalCode: "",
       country: "Thailand",
@@ -716,12 +722,24 @@ export function AccountContent() {
                       />
                       <input
                         type="text"
-                        placeholder="อำเภอ / เขต / ตำบล"
-                        value={newAddress.city}
+                        placeholder="แขวง / ตำบล"
+                        value={newAddress.subdistrict}
                         onChange={(e) =>
                           setNewAddress({
                             ...newAddress,
-                            city: e.target.value,
+                            subdistrict: e.target.value,
+                          })
+                        }
+                        className="w-full border rounded px-3 py-2"
+                      />
+                      <input
+                        type="text"
+                        placeholder="เขต / อำเภอ"
+                        value={newAddress.district}
+                        onChange={(e) =>
+                          setNewAddress({
+                            ...newAddress,
+                            district: e.target.value,
                           })
                         }
                         className="w-full border rounded px-3 py-2"
@@ -807,7 +825,8 @@ export function AccountContent() {
                                 label: "",
                                 Name: "",
                                 addressLine: "",
-                                city: "",
+                                district: "",
+                                subdistrict: "",
                                 province: "",
                                 postalCode: "",
                                 country: "Thailand",
@@ -829,7 +848,7 @@ export function AccountContent() {
                               <div>
                                 <p className="font-medium">{addr.label}</p>
                                 <p className="text-sm text-gray-500">
-                                  {addr.addressLine}, {addr.city},{" "}
+                                  {addr.addressLine}, {addr.district}, {addr.subdistrict},{" "}
                                   {addr.province}, {addr.postalCode},{" "}
                                   {addr.country}
                                 </p>
@@ -862,7 +881,8 @@ export function AccountContent() {
                                 Name: "",
                                 label: "",
                                 addressLine: "",
-                                city: "",
+                                district: "",
+                                subdistrict: "",
                                 province: "",
                                 postalCode: "",
                                 country: "Thailand",
